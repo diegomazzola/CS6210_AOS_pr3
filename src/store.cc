@@ -7,8 +7,6 @@
 #include "vendor.h"
 
 
-
-
 class store { 
 	public:
 		store (std::vector<Vendor> vendors) :
@@ -18,7 +16,7 @@ class store {
 
 };
 
-std::vector<Vendor> getVendorsFromConfig(std::string fileName){
+std::vector<Vendor> getVendorsFromConfig(const std::string& fileName){
 	std::cout << "Getting vendors from config" << std::endl;
 	std::vector<Vendor> vendors; 
 	std::ifstream file(fileName);
@@ -27,20 +25,41 @@ std::vector<Vendor> getVendorsFromConfig(std::string fileName){
 		return vendors;
 	}
 	std::string line;
-	Vendor vendor; 
+	Vendor vendor;
+	bool vendorFound = false;
+	bool serverFound = false;
 
 	while (std::getline(file, line)) {
 		if (line.empty()) {
 			continue;
 		}
-		if (line[0] == 'V') {
-			//vendor = new Vendor(line.substring(7)); 
-			std::cout << "vendor: " << line.substr(7) << std::endl;
+		if (!vendorFound) {
+			if (line[0] == 'V') {
+				std::cout << "vendor found: " << line.substr(7) << std::endl;
+				vendorFound = true;
+			}
 		}
-		else {
-			//vendor.addServer(line.substring(1));
-			std::cout << "server: " << line.substr(1) << std::endl;
+		if (vendorFound) {
+			if (line[0] == 'V') {
+				if (serverFound) {
+					vendors.push_back(vendor);
+				}
+				serverFound = false;
+				std::cout << "vendor: " << line.substr(7) << std::endl;
+				vendor = Vendor(line.substr(7)); 
+			}
+			else if (line[0] == '-') {
+				std::cout << "server: " << line.substr(1) << std::endl;
+				serverFound = true;
+				vendor.addServer(line.substr(1));
+			}	
+			else {
+				std::cout << "Ill-formatted line: " << line << std::endl;
+			}
 		}
+	}
+	if (serverFound) {
+		vendors.push_back(vendor);
 	}
 	return vendors;
 }
@@ -57,6 +76,17 @@ int main(int argc, char** argv) {
 
 	// Initializing vendors
 	auto vendors = getVendorsFromConfig(addressesFile);
+	if (vendors.empty()){
+		std::cerr << "File has no vendors" << std::endl;
+		return 1;
+	}
+	for (const Vendor& vendor: vendors) {
+		std::cout << "Vendor " << vendor.getName() << std::endl;
+		auto servers = vendor.getServers();
+		for (const auto& server: servers) {
+			std::cout << "Server: " << server << std::endl;
+		}
+	}
 
 	return EXIT_SUCCESS;
 }
