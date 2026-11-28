@@ -20,3 +20,9 @@ std::vector<std::string> Vendor::getServers() const {
 std::string Vendor::getName() const{
     return name_;
 }
+
+std::string Vendor::getNextServer(){
+    std::string nextServer = servers_[index_];
+    index_ = (index_ + 1) % servers_.size();
+    return nextServer;
+}

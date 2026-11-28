@@ -42,7 +42,7 @@ std::vector<Vendor> getVendorsFromConfig(const std::string& fileName){
 		if (vendorFound) {
 			if (line[0] == 'V') {
 				if (serverFound) {
-					vendors.push_back(vendor);
+					vendors.push_back(std::move(vendor));
 				}
 				serverFound = false;
 				std::cout << "vendor: " << line.substr(7) << std::endl;
@@ -80,6 +80,7 @@ int main(int argc, char** argv) {
 		std::cerr << "File has no vendors" << std::endl;
 		return 1;
 	}
+	
 	for (const Vendor& vendor: vendors) {
 		std::cout << "Vendor " << vendor.getName() << std::endl;
 		auto servers = vendor.getServers();
@@ -88,6 +89,11 @@ int main(int argc, char** argv) {
 		}
 	}
 
+	for (int i = 0; i < 10; i++) {
+		for (Vendor& vendor: vendors) {
+			std::cout << "Vendor " << vendor.getName() << " server " << vendor.getNextServer() << std::endl;
+		}
+	}
 	return EXIT_SUCCESS;
 }
 
