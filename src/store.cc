@@ -5,11 +5,12 @@
 #include <fstream>
 #include <vector>
 #include "vendor.h"
+#include "server_impl.h"
 
 
-class store { 
+class StoreServer { 
 	public:
-		store (std::vector<Vendor> vendors) :
+		StoreServer(std::vector<Vendor> vendors) :
 			vendors_(vendors){}
 	private:
 		std::vector<Vendor> vendors_;
@@ -94,6 +95,11 @@ int main(int argc, char** argv) {
 			std::cout << "Vendor " << vendor.getName() << " server " << vendor.getNextServer() << std::endl;
 		}
 	}
+
+	// Running server
+	ServerImpl server;
+	server.Run(port);
+
 	return EXIT_SUCCESS;
 }
 
