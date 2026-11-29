@@ -100,7 +100,7 @@ int main(int argc, char** argv) {
 	// Creating threads pool for polling vendors
 	ThreadsPool threadsPool(maxNumThreads);
 	// Running server
-	ServerImpl server(&threadsPool);
+	ServerImpl server(&threadsPool, &vendors);
 	server.Run(port);
 
 	return EXIT_SUCCESS;

@@ -19,8 +19,9 @@ ThreadsPool::ThreadsPool(size_t num_threads)
                     unique_lock<mutex> lock(
                         queue_mutex_);
 
-                    // Waiting until there is a task to
-                    // execute or the pool is stopped
+                    // Waiting until there is a task to execute or the pool is stopped
+                    // Here, the tread is put to sleep while there is no work available
+                    // The condition (a lambda) must become true for the thread to continue
                     cv_.wait(lock, [this] {
                         return !tasks_.empty() || stop_;
                     });

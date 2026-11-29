@@ -1,0 +1,21 @@
+# pragma once
+
+#include <grpcpp/grpcpp.h>
+#include <memory>
+#include <string>
+
+#include "vendor.grpc.pb.h"
+
+using grpc::Channel;
+
+class BidGetter {
+    public:
+        explicit BidGetter(std::shared_ptr<Channel> channel);
+        void QueryBid(const std::string& productName);
+        void AsyncCompleteRpc();
+
+    private:
+        struct AsyncClientCall;
+        std::unique_ptr<Vendor::Stub> stub_;
+        CompletionQueue cq_;
+}

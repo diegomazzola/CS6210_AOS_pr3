@@ -1,7 +1,8 @@
 #pragma once
 
-#include<vector>
-#include<string>
+#include <vector>
+#include <string>
+#include <mutex>
 
 class Vendor {
     public:
@@ -16,5 +17,6 @@ class Vendor {
         std::string name_;
         std::vector<std::string> servers_;
         int index_ = 0;
+        std::mutex mutex_;
 };
 

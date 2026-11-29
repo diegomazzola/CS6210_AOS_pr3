@@ -15,7 +15,7 @@ using store::Store;
 
 class ServerImpl final{
     public:
-        ServerImpl(ThreadsPool* threadsPool);
+        ServerImpl(ThreadsPool* threadsPool, std::vector<Vendor>* vendors);
         ~ServerImpl();
         void Run(const std::string& port);
 

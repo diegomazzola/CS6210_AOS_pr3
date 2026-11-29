@@ -7,8 +7,8 @@ using grpc::ServerAsyncResponseWriter;
 using store::ProductQuery;
 using store::ProductReply;
 
-ServerImpl::ServerImpl(ThreadsPool* threadsPool) :
-    threadsPool_(threadsPool)
+ServerImpl::ServerImpl(ThreadsPool* threadsPool, std::vector<Vendor>* vendors) :
+    threadsPool_(threadsPool), vendors_(vendors)
 {}
 
 ServerImpl::~ServerImpl() {
@@ -116,15 +116,22 @@ private:
 
     // Process for the lambda to be executed on the thread
     void processRequest() {
-        // Mock data for the time being
+        /*// Mock data for the time being
         store::ProductInfo* info = reply_.add_products();
         info->set_price(111.11);
-        info->set_vendor_id("Vendor 1");
+        info->set_vendor_id("Vendor 1");*/
+
+        for (const auto& vendor: vendors_) {
+            BidGetter bidGetter(grpc::CreateChannel(vendor->getNextServer(), grpc::InsecureChannelCredentials()));
+
+        // Spawn reader thread that loops indefinitely
+        std::thread thread_ = std::thread(&) 
 
         status_ = FINISH;
         responder_.Finish(reply_, Status::OK, this);
     };
 
+    std::vector<Vendor>* vendors_; 
 };
 
 // This can be run in multiple threads if needed.

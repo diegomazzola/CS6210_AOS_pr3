@@ -22,6 +22,7 @@ std::string Vendor::getName() const{
 }
 
 std::string Vendor::getNextServer(){
+    std::lock_guard<std::mutex> lock(mutex_);
     std::string nextServer = servers_[index_];
     index_ = (index_ + 1) % servers_.size();
     return nextServer;
