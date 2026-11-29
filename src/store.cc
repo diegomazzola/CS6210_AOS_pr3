@@ -1,4 +1,4 @@
-#include "threadpool.h"
+
 
 #include <cstdlib>
 #include <iostream>
@@ -6,6 +6,7 @@
 #include <vector>
 #include "vendor.h"
 #include "server_impl.h"
+#include "threads_pool.h"
 
 
 class StoreServer { 
@@ -73,7 +74,7 @@ int main(int argc, char** argv) {
 	}
 	std::string addressesFile = argv[1];
 	std::string port = argv[2];
-	int maxNumThreads = std::stoi(argv[3]);
+	int maxNumThreads = std::stoul(argv[3]);
 
 	// Initializing vendors
 	auto vendors = getVendorsFromConfig(addressesFile);
@@ -96,8 +97,10 @@ int main(int argc, char** argv) {
 		}
 	}
 
+	// Creating threads pool for polling vendors
+	ThreadsPool threadsPool(maxNumThreads);
 	// Running server
-	ServerImpl server;
+	ServerImpl server(&threadsPool);
 	server.Run(port);
 
 	return EXIT_SUCCESS;

@@ -4,6 +4,7 @@
 #include <string>
 
 #include "store.grpc.pb.h"
+#include "threads_pool.h"
 
 using grpc::ServerCompletionQueue;
 using grpc::Server;
@@ -14,6 +15,7 @@ using store::Store;
 
 class ServerImpl final{
     public:
+        ServerImpl(ThreadsPool* threadsPool);
         ~ServerImpl();
         void Run(const std::string& port);
 
@@ -25,4 +27,5 @@ class ServerImpl final{
         std::unique_ptr<ServerCompletionQueue> cq_;
         Store::AsyncService service_;
         std::unique_ptr<Server> server_;
+        ThreadsPool* threadsPool_;
 };
