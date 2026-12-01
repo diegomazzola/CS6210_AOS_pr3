@@ -9,15 +9,6 @@
 #include "threads_pool.h"
 
 
-class StoreServer { 
-	public:
-		StoreServer(std::vector<Vendor> vendors) :
-			vendors_(vendors){}
-	private:
-		std::vector<Vendor> vendors_;
-
-};
-
 std::vector<Vendor> getVendorsFromConfig(const std::string& fileName){
 	std::cout << "Getting vendors from config" << std::endl;
 	std::vector<Vendor> vendors; 
@@ -27,9 +18,7 @@ std::vector<Vendor> getVendorsFromConfig(const std::string& fileName){
 		return vendors;
 	}
 	std::string line;
-	Vendor vendor;
 	bool vendorFound = false;
-	bool serverFound = false;
 
 	while (std::getline(file, line)) {
 		if (line.empty()) {
@@ -43,25 +32,17 @@ std::vector<Vendor> getVendorsFromConfig(const std::string& fileName){
 		}
 		if (vendorFound) {
 			if (line[0] == 'V') {
-				if (serverFound) {
-					vendors.push_back(std::move(vendor));
-				}
-				serverFound = false;
 				std::cout << "vendor: " << line.substr(7) << std::endl;
-				vendor = Vendor(line.substr(7)); 
+				vendors.emplace_back(line.substr(7)); 
 			}
 			else if (line[0] == '-') {
 				std::cout << "server: " << line.substr(1) << std::endl;
-				serverFound = true;
-				vendor.addServer(line.substr(1));
+				vendors.back().addServer(line.substr(1));
 			}	
 			else {
 				std::cout << "Ill-formatted line: " << line << std::endl;
 			}
 		}
-	}
-	if (serverFound) {
-		vendors.push_back(vendor);
 	}
 	return vendors;
 }

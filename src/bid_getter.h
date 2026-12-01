@@ -5,17 +5,18 @@
 #include <string>
 
 #include "vendor.grpc.pb.h"
+#include "store.grpc.pb.h"
 
 using grpc::Channel;
 
 class BidGetter {
     public:
-        explicit BidGetter(std::shared_ptr<Channel> channel);
+        BidGetter(std::shared_ptr<Channel> channel, grpc::CompletionQueue* cq);
         void QueryBid(const std::string& productName);
-        void AsyncCompleteRpc();
+        static void AsyncCompleteRpc(grpc::CompletionQueue& cq, int count, store::ProductReply& reply);
 
     private:
         struct AsyncClientCall;
-        std::unique_ptr<Vendor::Stub> stub_;
-        CompletionQueue cq_;
-}
+        std::unique_ptr<vendor::Vendor::Stub> stub_;
+        grpc::CompletionQueue* cq_;
+};

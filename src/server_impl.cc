@@ -2,6 +2,7 @@
 #include "absl/log/check.h"
 
 #include "server_impl.h"
+#include "bid_getter.h"
 
 using grpc::ServerAsyncResponseWriter;
 using store::ProductQuery;
@@ -44,8 +45,8 @@ public:
     // Take in the "service" instance (in this case representing an asynchronous
     // server) and the completion queue "cq" used for asynchronous communication
     // with the gRPC runtime.
-    CallData(Store::AsyncService* service, ServerCompletionQueue* cq, ThreadsPool* threadsPool)
-        : service_(service), cq_(cq), responder_(&ctx_), status_(CREATE), threadsPool_(threadsPool) {
+    CallData(Store::AsyncService* service, ServerCompletionQueue* cq, ThreadsPool* threadsPool, std::vector<Vendor>* vendors)
+        : service_(service), cq_(cq), responder_(&ctx_), status_(CREATE), threadsPool_(threadsPool), vendors_(vendors) {
         // Invoke the serving logic right away.
         Proceed();
     }
@@ -66,7 +67,7 @@ public:
             // Spawn a new CallData instance to serve new clients while we process
             // the one for this CallData. The instance will deallocate itself as
             // part of its FINISH state.
-            new CallData(service_, cq_, threadsPool_);
+            new CallData(service_, cq_, threadsPool_, vendors_);
 
             /*
             // The actual processing.
@@ -121,11 +122,13 @@ private:
         info->set_price(111.11);
         info->set_vendor_id("Vendor 1");*/
 
-        for (const auto& vendor: vendors_) {
-            BidGetter bidGetter(grpc::CreateChannel(vendor->getNextServer(), grpc::InsecureChannelCredentials()));
+        grpc::CompletionQueue localCQ;
+        for (auto& vendor: *vendors_) {
+            BidGetter bidGetter(grpc::CreateChannel(vendor.getNextServer(), grpc::InsecureChannelCredentials()), &localCQ);
+            bidGetter.QueryBid(request_.product_name());
+        }
 
-        // Spawn reader thread that loops indefinitely
-        std::thread thread_ = std::thread(&) 
+        BidGetter::AsyncCompleteRpc(localCQ, static_cast<int>(vendors_->size()), reply_);
 
         status_ = FINISH;
         responder_.Finish(reply_, Status::OK, this);
@@ -137,7 +140,7 @@ private:
 // This can be run in multiple threads if needed.
 void ServerImpl::HandleRpcs() {
     // Spawn a new CallData instance to serve new clients.
-    new CallData(&service_, cq_.get(), threadsPool_);
+    new CallData(&service_, cq_.get(), threadsPool_, vendors_);
     void* tag;  // uniquely identifies a request.
     bool ok;
     while (true) {

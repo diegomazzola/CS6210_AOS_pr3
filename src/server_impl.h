@@ -5,6 +5,7 @@
 
 #include "store.grpc.pb.h"
 #include "threads_pool.h"
+#include "vendor.h"
 
 using grpc::ServerCompletionQueue;
 using grpc::Server;
@@ -28,4 +29,5 @@ class ServerImpl final{
         Store::AsyncService service_;
         std::unique_ptr<Server> server_;
         ThreadsPool* threadsPool_;
+        std::vector<Vendor>* vendors_;
 };

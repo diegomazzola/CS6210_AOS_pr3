@@ -3,11 +3,12 @@
 #include <vector>
 #include <string>
 #include <mutex>
+#include <memory>
 
 class Vendor {
     public:
         Vendor(std::string name);
-        Vendor();
+        //Vendor();
         void setName(std::string name);
         void addServer(std::string serverAddress);
         std::string getNextServer();
@@ -17,6 +18,7 @@ class Vendor {
         std::string name_;
         std::vector<std::string> servers_;
         int index_ = 0;
-        std::mutex mutex_;
+        // making a pointer to mutex because otherwise vendors cannot be added dynamically to the vendors vector in store.cc
+        std::unique_ptr<std::mutex> mutex_; 
 };
 
