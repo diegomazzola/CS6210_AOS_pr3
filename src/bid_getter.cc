@@ -23,7 +23,8 @@ void BidGetter::QueryBid(const std::string& productName) {
     call->response_reader->Finish(&call->bidReply, &call->status, (void*)call);
 }
 
-void BidGetter::AsyncCompleteRpc(grpc::CompletionQueue& cq, int count, store::ProductReply& reply){
+store::ProductReply BidGetter::AsyncCompleteRpc(grpc::CompletionQueue& cq, int count){
+    store::ProductReply reply;
     for (int i=0; i<count; i++){
             void* got_tag;
             bool ok = false;
@@ -33,6 +34,10 @@ void BidGetter::AsyncCompleteRpc(grpc::CompletionQueue& cq, int count, store::Pr
             CHECK(ok);
             if (call->status.ok()){
                 std::cout << "Bid received. Price: " << call->bidReply.price() << ", vendor ID: " << call->bidReply.vendor_id() << std::endl;
+                store::ProductInfo* info = reply.add_products();
+                info->set_price(call->bidReply.price());
+                info->set_vendor_id(call->bidReply.vendor_id());
             }
-    }
+    }    
+    return reply;
 }

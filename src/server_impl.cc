@@ -128,7 +128,7 @@ private:
             bidGetter.QueryBid(request_.product_name());
         }
 
-        BidGetter::AsyncCompleteRpc(localCQ, static_cast<int>(vendors_->size()), reply_);
+        reply_ = BidGetter::AsyncCompleteRpc(localCQ, static_cast<int>(vendors_->size()));
 
         status_ = FINISH;
         responder_.Finish(reply_, Status::OK, this);
