@@ -121,8 +121,9 @@ private:
         store::ProductInfo* info = reply_.add_products();
         info->set_price(111.11);
         info->set_vendor_id("Vendor 1");*/
-
+        std::cout << "Querying bids for " << request_.product_name() << std::endl;
         grpc::CompletionQueue localCQ;
+        std::string nextServer;
         for (auto& vendor: *vendors_) {
             BidGetter bidGetter(grpc::CreateChannel(vendor.getNextServer(), grpc::InsecureChannelCredentials()), &localCQ);
             bidGetter.QueryBid(request_.product_name());

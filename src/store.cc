@@ -72,11 +72,11 @@ int main(int argc, char** argv) {
 		}
 	}
 
-	for (int i = 0; i < 10; i++) {
+	/*for (int i = 0; i < 10; i++) {
 		for (Vendor& vendor: vendors) {
 			std::cout << "Vendor " << vendor.getName() << " server " << vendor.getNextServer() << std::endl;
 		}
-	}
+	}*/
 
 	// Creating threads pool for polling vendors
 	ThreadsPool threadsPool(maxNumThreads);
