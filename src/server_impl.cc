@@ -57,7 +57,7 @@ public:
             status_ = PROCESS;
 
             // As part of the initial CREATE state, we *request* that the system
-            // start processing SayHello requests. In this request, "this" acts are
+            // start processing getProducts requests. In this request, "this" acts are
             // the tag uniquely identifying the request (so that different CallData
             // instances can serve different requests concurrently), in this case
             // the memory address of this CallData instance.
