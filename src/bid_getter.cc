@@ -31,13 +31,17 @@ store::ProductReply BidGetter::AsyncCompleteRpc(grpc::CompletionQueue& cq, int c
 
             cq.Next(&got_tag, &ok);
             AsyncClientCall* call = static_cast<AsyncClientCall*>(got_tag);
-            CHECK(ok);
-            if (call->status.ok()){
+            // CHECK(ok);
+            if (ok && call->status.ok()){
                 std::cout << "Bid received. Price: " << call->bidReply.price() << ", vendor ID: " << call->bidReply.vendor_id() << std::endl;
                 store::ProductInfo* info = reply.add_products();
                 info->set_price(call->bidReply.price());
                 info->set_vendor_id(call->bidReply.vendor_id());
             }
+            else {
+                std::cout << "Bid request failed. Completion queue status: " << ok << ". Call status: " << call->status.ok() << std::endl;
+            }
+            delete call;
     }    
     return reply;
 }
